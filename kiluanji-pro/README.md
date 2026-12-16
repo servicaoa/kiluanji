@@ -55,7 +55,7 @@ kiluanji-pro/
 - [x] Super-admin panel (`super.html`)
 - [x] Logo / icons from Gemini sheet
 - [ ] Deploy D1 + Worker secrets + Pages
-- [ ] Point WORKER_BASE to live Worker URL after deploy
+- [x] WORKER_BASE → https://kiluanji-api.servicao.workers.dev
 
 ## Deploy checklist
 
@@ -79,13 +79,13 @@ npx wrangler secret put CLOUDINARY_API_SECRET    # (your secret — only via CLI
 npx wrangler deploy
 ```
 
-Note the Worker URL (e.g. `https://kiluanji-api.<account>.workers.dev`).
+Note the Worker URL (e.g. `https://kiluanji-api.servicao.workers.dev`).
 
 ### 3. Point frontend to Worker
 
 After deploy, either:
 
-- Browser console once: `localStorage.setItem('kp_worker_base', 'https://YOUR-WORKER.workers.dev')`
+- Browser console once: `localStorage.setItem('kp_worker_base', 'https://kiluanji-api.servicao.workers.dev')`
 - Or edit `WORKER_BASE` in `js/admin.js`, `js/super.js`, and `register.html`
 
 ### 4. Cloudflare Pages

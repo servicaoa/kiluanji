@@ -68,7 +68,7 @@ async function handleRegister(request, env) {
     return json({ ok: false, error: 'Campos obrigatórios em falta' }, 400);
   }
 
-  const existing = await env.DB.prepare(
+  const existing = await env.kiluanji_db.prepare(
     `SELECT id FROM gyms WHERE email = ?`
   ).bind(email.toLowerCase()).first();
   if (existing) {
@@ -78,7 +78,7 @@ async function handleRegister(request, env) {
   const id = 'gym_' + crypto.randomUUID().replace(/-/g, '').slice(0, 16);
   const now = new Date().toISOString();
 
-  await env.DB.prepare(
+  await env.kiluanji_db.prepare(
     `INSERT INTO gyms (id, name, email, phone, city, nif, owner_name, status, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`
   ).bind(id, name, email.toLowerCase(), phone || null, city || null, nif || null, owner_name, now, now).run();
@@ -127,7 +127,7 @@ async function authGym(body, env) {
   const password = body.password || '';
   if (!email || !password) return json({ ok: false, error: 'Credenciais em falta' }, 400);
 
-  const row = await env.DB.prepare(
+  const row = await env.kiluanji_db.prepare(
     `SELECT id, name, logo_url, email, phone, city, status, password_hash, subscription_start
      FROM gyms WHERE email = ?`
   ).bind(email).first();
@@ -166,7 +166,7 @@ async function verifyGymAuth(body, env) {
   const password = body.password;
   if (!gymId || !password) return null;
 
-  const row = await env.DB.prepare(
+  const row = await env.kiluanji_db.prepare(
     `SELECT id, name, logo_url, email, status, password_hash FROM gyms WHERE id = ?`
   ).bind(gymId).first();
 
@@ -216,7 +216,7 @@ async function verifyPassword(password, stored) {
 
 // —— Plans ——
 async function getPlans(gymId, env) {
-  const { results } = await env.DB.prepare(
+  const { results } = await env.kiluanji_db.prepare(
     `SELECT id, gym_id, name, price, cycle, active, created_at, updated_at
      FROM plans WHERE gym_id = ? ORDER BY name`
   ).bind(gymId).all();
@@ -229,12 +229,12 @@ async function savePlan(gymId, body, env) {
   const now = new Date().toISOString();
 
   if (p.id) {
-    await env.DB.prepare(
+    await env.kiluanji_db.prepare(
       `UPDATE plans SET name=?, price=?, cycle=?, active=?, updated_at=? WHERE id=? AND gym_id=?`
     ).bind(p.name, p.price || 0, p.cycle || 'mensal', p.active ? 1 : 0, now, p.id, gymId).run();
   } else {
     const id = 'plan_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-    await env.DB.prepare(
+    await env.kiluanji_db.prepare(
       `INSERT INTO plans (id, gym_id, name, price, cycle, active, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     ).bind(id, gymId, p.name, p.price || 0, p.cycle || 'mensal', p.active !== false ? 1 : 0, now, now).run();
@@ -245,7 +245,7 @@ async function savePlan(gymId, body, env) {
 
 // —— Clients ——
 async function getClients(gymId, env) {
-  const { results } = await env.DB.prepare(
+  const { results } = await env.kiluanji_db.prepare(
     `SELECT * FROM clients WHERE gym_id = ? AND (deleted_at IS NULL OR deleted_at = '')
      ORDER BY name COLLATE NOCASE`
   ).bind(gymId).all();
@@ -258,12 +258,12 @@ async function saveClient(gymId, body, env) {
   const now = new Date().toISOString();
 
   if (c.id) {
-    const existing = await env.DB.prepare(
+    const existing = await env.kiluanji_db.prepare(
       `SELECT id FROM clients WHERE id=? AND gym_id=?`
     ).bind(c.id, gymId).first();
     if (!existing) return json({ ok: false, error: 'Cliente não encontrado' }, 404);
 
-    await env.DB.prepare(
+    await env.kiluanji_db.prepare(
       `UPDATE clients SET name=?, phone=?, email=?, plan_id=?, plan_name=?, price=?, billing_cycle=?,
        plan_start=?, plan_end=?, membership_status=?, notes=?, updated_at=?
        WHERE id=? AND gym_id=?`
@@ -274,7 +274,7 @@ async function saveClient(gymId, body, env) {
     ).run();
   } else {
     const id = 'cli_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-    await env.DB.prepare(
+    await env.kiluanji_db.prepare(
       `INSERT INTO clients (id, gym_id, name, phone, email, plan_id, plan_name, price, billing_cycle,
        plan_start, plan_end, membership_status, notes, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -293,7 +293,7 @@ async function saveClient(gymId, body, env) {
 
 // —— Leads ——
 async function getLeads(gymId, env) {
-  const { results } = await env.DB.prepare(
+  const { results } = await env.kiluanji_db.prepare(
     `SELECT * FROM submissions WHERE gym_id = ? AND (deleted_at IS NULL OR deleted_at = '')
      ORDER BY created_at DESC`
   ).bind(gymId).all();
@@ -305,7 +305,7 @@ async function saveLead(gymId, body, env) {
   if (!l.name) return json({ ok: false, error: 'Nome obrigatório' }, 400);
   const now = new Date().toISOString();
   const id = 'lead_' + crypto.randomUUID().replace(/-/g, '').slice(0, 12);
-  await env.DB.prepare(
+  await env.kiluanji_db.prepare(
     `INSERT INTO submissions (id, gym_id, type, status, name, phone, email, message, created_at, updated_at)
      VALUES (?, ?, 'lead', ?, ?, ?, ?, ?, ?, ?)`
   ).bind(id, gymId, l.status || 'novo', l.name, l.phone || null, l.email || null, l.message || null, now, now).run();
@@ -317,10 +317,10 @@ async function updateSettings(gymId, body, env) {
   const { name, logo_url } = body;
   const now = new Date().toISOString();
   if (name) {
-    await env.DB.prepare(`UPDATE gyms SET name=?, updated_at=? WHERE id=?`).bind(name, now, gymId).run();
+    await env.kiluanji_db.prepare(`UPDATE gyms SET name=?, updated_at=? WHERE id=?`).bind(name, now, gymId).run();
   }
   if (logo_url !== undefined && logo_url !== null) {
-    await env.DB.prepare(`UPDATE gyms SET logo_url=?, updated_at=? WHERE id=?`).bind(logo_url, now, gymId).run();
+    await env.kiluanji_db.prepare(`UPDATE gyms SET logo_url=?, updated_at=? WHERE id=?`).bind(logo_url, now, gymId).run();
   }
   return json({ ok: true });
 }
@@ -375,7 +375,7 @@ async function uploadLogo(gymId, body, env) {
 
   const logoUrl = uploadData.secure_url;
   const now = new Date().toISOString();
-  await env.DB.prepare(`UPDATE gyms SET logo_url=?, updated_at=? WHERE id=?`).bind(logoUrl, now, gymId).run();
+  await env.kiluanji_db.prepare(`UPDATE gyms SET logo_url=?, updated_at=? WHERE id=?`).bind(logoUrl, now, gymId).run();
 
   return json({ ok: true, logo_url: logoUrl });
 }
@@ -412,7 +412,7 @@ async function handleSuperData(request, env) {
 }
 
 async function listGyms(env) {
-  const { results } = await env.DB.prepare(
+  const { results } = await env.kiluanji_db.prepare(
     `SELECT id, name, email, phone, city, owner_name, status, subscription_start, created_at, logo_url
      FROM gyms ORDER BY created_at DESC`
   ).all();
@@ -432,7 +432,7 @@ async function approveGym(body, env) {
   const now = new Date().toISOString();
   const start = subscription_start || now.slice(0, 10);
 
-  const result = await env.DB.prepare(
+  const result = await env.kiluanji_db.prepare(
     `UPDATE gyms SET status='active', password_hash=?, subscription_start=?, updated_at=? WHERE id=?`
   ).bind(hash, start, now, gym_id).run();
 
@@ -446,7 +446,7 @@ async function suspendGym(body, env) {
   const { gym_id } = body;
   if (!gym_id) return json({ ok: false, error: 'gym_id obrigatório' }, 400);
   const now = new Date().toISOString();
-  await env.DB.prepare(`UPDATE gyms SET status='suspended', updated_at=? WHERE id=?`).bind(now, gym_id).run();
+  await env.kiluanji_db.prepare(`UPDATE gyms SET status='suspended', updated_at=? WHERE id=?`).bind(now, gym_id).run();
   return json({ ok: true });
 }
 
@@ -454,7 +454,7 @@ async function activateGym(body, env) {
   const { gym_id } = body;
   if (!gym_id) return json({ ok: false, error: 'gym_id obrigatório' }, 400);
   const now = new Date().toISOString();
-  await env.DB.prepare(
+  await env.kiluanji_db.prepare(
     `UPDATE gyms SET status='active', updated_at=? WHERE id=? AND password_hash IS NOT NULL`
   ).bind(now, gym_id).run();
   return json({ ok: true });
@@ -466,6 +466,6 @@ async function setGymPassword(body, env) {
   if (password.length < 6) return json({ ok: false, error: 'Password deve ter pelo menos 6 caracteres' }, 400);
   const hash = await hashPassword(password);
   const now = new Date().toISOString();
-  await env.DB.prepare(`UPDATE gyms SET password_hash=?, updated_at=? WHERE id=?`).bind(hash, now, gym_id).run();
+  await env.kiluanji_db.prepare(`UPDATE gyms SET password_hash=?, updated_at=? WHERE id=?`).bind(hash, now, gym_id).run();
   return json({ ok: true });
 }

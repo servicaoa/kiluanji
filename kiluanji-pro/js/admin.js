@@ -8,7 +8,7 @@
 
   // —— Config ——
   // After `wrangler deploy`, set this to your Worker URL (e.g. https://kiluanji-api.<subdomain>.workers.dev)
-  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.gymngola.workers.dev';
+  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.servicao.workers.dev';
   const AUTH_KEY = 'kp_admin_auth';
   const GYM_KEY = 'kp_gym';
   const PW_KEY = 'kp_admin_pw';

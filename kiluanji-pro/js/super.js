@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.gymngola.workers.dev';
+  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.servicao.workers.dev';
   const AUTH_KEY = 'kp_super_auth';
   const PW_KEY = 'kp_super_pw';
 

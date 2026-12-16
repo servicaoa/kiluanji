@@ -4,10 +4,8 @@ compatibility_date = "2024-09-23"
 workers_dev = true
 preview_urls = true
 
-# D1 — all operational data
-# Create once:  npx wrangler d1 create kiluanji-db
-# Then paste the database_id below and run migrations.
 [[d1_databases]]
 binding = "kiluanji_db"
 database_name = "kiluanji-db"
 database_id = "80b88673-a654-461d-b57d-87dfc1cdff97"
+migrations_dir = "migrations"
