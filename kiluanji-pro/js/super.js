@@ -5,7 +5,13 @@
 (function () {
   'use strict';
 
-  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.servicao.workers.dev';
+  try {
+    const stored = localStorage.getItem('kp_worker_base');
+    if (stored && stored.includes('servicao.workers.dev') && !stored.includes('servicaoa')) {
+      localStorage.removeItem('kp_worker_base');
+    }
+  } catch (_) {}
+  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.servicaoa.workers.dev';
   const AUTH_KEY = 'kp_super_auth';
   const PW_KEY = 'kp_super_pw';
 

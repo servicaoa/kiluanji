@@ -8,7 +8,15 @@
 
   // —— Config ——
   // After `wrangler deploy`, set this to your Worker URL (e.g. https://kiluanji-api.<subdomain>.workers.dev)
-  const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.servicao.workers.dev';
+  const DEFAULT_WORKER = 'https://kiluanji-api.servicaoa.workers.dev';
+  // Drop stale overrides that pointed at the typo host
+  try {
+    const stored = localStorage.getItem('kp_worker_base');
+    if (stored && stored.includes('servicao.workers.dev') && !stored.includes('servicaoa')) {
+      localStorage.removeItem('kp_worker_base');
+    }
+  } catch (_) {}
+  const WORKER_BASE = localStorage.getItem('kp_worker_base') || DEFAULT_WORKER;
   const AUTH_KEY = 'kp_admin_auth';
   const GYM_KEY = 'kp_gym';
   const PW_KEY = 'kp_admin_pw';
@@ -143,9 +151,12 @@
     } catch (e) {
       console.error(e);
       if (errEl) {
-        errEl.textContent = e.name === 'AbortError'
-          ? 'Servidor não respondeu. Verifique a ligação.'
-          : (e.message || 'Erro de ligação');
+        let msg = e.message || 'Erro de ligação';
+        if (e.name === 'AbortError') msg = 'Servidor não respondeu. Verifique a ligação.';
+        else if (msg === 'Failed to fetch' || e.name === 'TypeError') {
+          msg = 'Sem ligação ao servidor. Confirme a URL do Worker.';
+        }
+        errEl.textContent = msg;
         errEl.style.display = 'block';
       }
     } finally {
