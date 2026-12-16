@@ -1,0 +1,14 @@
+{
+  "name": "Kiluanji Pro",
+  "short_name": "Kiluanji Pro",
+  "description": "Gestão de clientes para ginásios em Angola",
+  "start_url": "/admin.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "pt",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

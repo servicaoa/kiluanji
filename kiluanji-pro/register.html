@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Registar academia — Kiluanji Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0d9488;
+      --border: rgba(15,23,42,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(15,23,42,0.08);
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-bottom: 0.3rem; }
+    input, select {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 0.75rem;
+      margin-bottom: 0.85rem;
+      font: inherit;
+    }
+    button {
+      width: 100%;
+      height: 46px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:hover { filter: brightness(1.05); }
+    .note {
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+      background: #f0fdfa;
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+    }
+    .back { display: block; text-align: center; margin-top: 1.25rem; font-size: 0.85rem; color: var(--accent); }
+    .success { display: none; text-align: center; }
+    .success h2 { color: var(--accent); margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="card" id="formCard">
+    <h1>Registar academia</h1>
+    <p class="sub">Kiluanji Pro · 3 000 Kz / mês</p>
+
+    <form id="regForm">
+      <label for="name">Nome da academia *</label>
+      <input type="text" id="name" required placeholder="Ex: Ginásio Force">
+
+      <label for="owner">Nome do responsável *</label>
+      <input type="text" id="owner" required>
+
+      <label for="email">Email *</label>
+      <input type="email" id="email" required placeholder="academia@email.com">
+
+      <label for="phone">Telefone *</label>
+      <input type="tel" id="phone" required placeholder="9XX XXX XXX">
+
+      <label for="city">Cidade *</label>
+      <input type="text" id="city" required placeholder="Luanda">
+
+      <label for="nif">NIF (opcional)</label>
+      <input type="text" id="nif" placeholder="NIF da empresa">
+
+      <button type="submit">Enviar pedido de registo</button>
+    </form>
+
+    <div class="note">
+      Após o registo, envie o comprovativo de pagamento (3 000 Kz) por WhatsApp ou email à equipa Kiluanji Pro.
+      A sua academia ficará activa depois da aprovação.
+    </div>
+    <a class="back" href="/admin.html">Já tem conta? Entrar</a>
+  </div>
+
+  <div class="card success" id="successCard">
+    <h2>Pedido enviado</h2>
+    <p style="color:var(--muted);margin-bottom:1rem">
+      Recebemos o registo da sua academia.<br>
+      Envie agora o comprovativo de pagamento para activarmos o acesso.
+    </p>
+    <p style="font-size:0.9rem">
+      WhatsApp / Email da equipa Kiluanji Pro<br>
+      <strong>(será indicado aqui)</strong>
+    </p>
+    <a class="back" href="/admin.html">Ir para o login</a>
+  </div>
+
+  <script>
+    const WORKER_BASE = localStorage.getItem('kp_worker_base') || 'https://kiluanji-api.gymngola.workers.dev';
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        owner_name: document.getElementById('owner').value.trim(),
+        email: document.getElementById('email').value.trim().toLowerCase(),
+        phone: document.getElementById('phone').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        nif: document.getElementById('nif').value.trim()
+      };
+      if (btn) { btn.disabled = true; btn.textContent = 'A enviar…'; }
+      try {
+        const res = await fetch(WORKER_BASE + '/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Erro no registo');
+        document.getElementById('formCard').style.display = 'none';
+        document.getElementById('successCard').style.display = 'block';
+      } catch (err) {
+        alert(err.message || 'Não foi possível enviar o registo. Tente novamente.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Enviar pedido de registo'; }
+      }
+    });
+  </script>
+</body>
+</html>

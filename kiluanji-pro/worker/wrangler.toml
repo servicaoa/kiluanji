@@ -1,0 +1,14 @@
+name = "kiluanji-api"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+workers_dev = true
+preview_urls = true
+
+# D1 — all operational data
+# Create once:  npx wrangler d1 create kiluanji-db
+# Then paste the database_id below and run migrations.
+[[d1_databases]]
+binding = "DB"
+database_name = "kiluanji-db"
+database_id = "REPLACE_WITH_REAL_ID"
+migrations_dir = "migrations"

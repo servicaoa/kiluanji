@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f172a">
+  <title>Super Admin — Kiluanji Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: rgba(255,255,255,0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #0d9488;
+      --gold: #c9a227;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.5;
+    }
+    .login-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .login-card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid var(--border);
+    }
+    .login-card h1 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+    .login-card .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; }
+    .login-card input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 0.75rem;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      margin-bottom: 0.85rem;
+    }
+    .login-card button, .btn {
+      width: 100%;
+      height: 44px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .login-card button:hover, .btn:hover { filter: brightness(1.08); }
+    .err { color: var(--danger); font-size: 0.85rem; margin-top: 0.75rem; display: none; text-align: center; }
+
+    .app { display: none; }
+    .app.visible { display: block; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar h1 { font-size: 1.1rem; font-weight: 600; }
+    .topbar .brand { color: var(--gold); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; }
+    .topbar button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .content { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+    }
+    .stat .n { font-size: 1.6rem; font-weight: 700; }
+    .stat .l { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .gym-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.65rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gym-info { flex: 1; min-width: 200px; }
+    .gym-info strong { display: block; font-size: 1rem; }
+    .gym-info .meta { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-pending { background: rgba(245,158,11,0.2); color: var(--warn); }
+    .badge-active { background: rgba(34,197,94,0.2); color: var(--ok); }
+    .badge-suspended { background: rgba(239,68,68,0.2); color: var(--danger); }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .actions button {
+      height: 34px;
+      padding: 0 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: auto;
+    }
+    .actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .actions button.danger { color: var(--danger); border-color: rgba(239,68,68,0.4); }
+    .empty { text-align: center; padding: 2rem; color: var(--muted); }
+
+    .modal {
+      position: fixed; inset: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.6); padding: 1rem;
+    }
+    .modal.hidden { display: none; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid var(--border);
+    }
+    .modal-box h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+    .modal-box label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .modal-box input {
+      width: 100%; height: 42px; border: 1px solid var(--border);
+      border-radius: 8px; padding: 0 0.75rem; background: var(--bg);
+      color: var(--text); font: inherit; margin-bottom: 0.85rem;
+    }
+    .modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 0.5rem; }
+    .modal-actions button { width: auto; padding: 0 1rem; height: 40px; }
+    .modal-actions .cancel { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="login-wrap" id="loginWrap">
+    <div class="login-card">
+      <div class="brand" style="color:var(--gold);font-size:0.75rem;font-weight:600;letter-spacing:0.06em;margin-bottom:0.5rem">KILUANJI PRO</div>
+      <h1>Super Admin</h1>
+      <p class="sub">Área reservada à equipa Kiluanji Pro</p>
+      <input type="password" id="superPass" placeholder="Palavra-passe super-admin" autocomplete="current-password">
+      <button type="button" id="superLoginBtn">Entrar</button>
+      <p class="err" id="superErr">Palavra-passe incorrecta</p>
+    </div>
+  </div>
+
+  <div class="app" id="superApp">
+    <div class="topbar">
+      <div>
+        <div class="brand">KILUANJI PRO</div>
+        <h1>Super Admin</h1>
+      </div>
+      <button type="button" id="superLogout">Sair</button>
+    </div>
+    <div class="content">
+      <div class="stats" id="stats"></div>
+      <p class="section-title">Academias</p>
+      <div id="gymList"></div>
+    </div>
+  </div>
+
+  <!-- Approve modal -->
+  <div class="modal hidden" id="approveModal">
+    <div class="modal-box">
+      <h2>Aprovar academia</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem" id="approveGymName"></p>
+      <label for="approvePassword">Palavra-passe inicial da academia *</label>
+      <input type="text" id="approvePassword" placeholder="Mín. 6 caracteres" autocomplete="off">
+      <label for="approveStart">Início da subscrição</label>
+      <input type="date" id="approveStart">
+      <div class="modal-actions">
+        <button type="button" class="cancel" data-close="approveModal">Cancelar</button>
+        <button type="button" class="btn" id="confirmApprove" style="width:auto;padding:0 1.25rem">Aprovar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Set password modal -->
+  <div class="modal hidden" id="pwModal">
+    <div class="modal-box">
+      <h2>Definir palavra-passe</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem" id="pwGymName"></p>
+      <label for="newPassword">Nova palavra-passe *</label>
+      <input type="text" id="newPassword" placeholder="Mín. 6 caracteres" autocomplete="off">
+      <div class="modal-actions">
+        <button type="button" class="cancel" data-close="pwModal">Cancelar</button>
+        <button type="button" class="btn" id="confirmPw" style="width:auto;padding:0 1.25rem">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/super.js"></script>
+</body>
+</html>
