@@ -420,15 +420,17 @@ async function listGyms(env) {
 }
 
 async function approveGym(body, env) {
-  const { gym_id, password, subscription_start } = body;
-  if (!gym_id || !password) {
-    return json({ ok: false, error: 'gym_id e password obrigatórios' }, 400);
+  const { gym_id, subscription_start } = body;
+  // gym_password = password for the gym (not super-admin auth)
+  const gymPassword = body.gym_password || body.gymPassword;
+  if (!gym_id || !gymPassword) {
+    return json({ ok: false, error: 'gym_id e gym_password obrigatórios' }, 400);
   }
-  if (password.length < 6) {
+  if (gymPassword.length < 6) {
     return json({ ok: false, error: 'Password deve ter pelo menos 6 caracteres' }, 400);
   }
 
-  const hash = await hashPassword(password);
+  const hash = await hashPassword(gymPassword);
   const now = new Date().toISOString();
   const start = subscription_start || now.slice(0, 10);
 
@@ -461,10 +463,11 @@ async function activateGym(body, env) {
 }
 
 async function setGymPassword(body, env) {
-  const { gym_id, password } = body;
-  if (!gym_id || !password) return json({ ok: false, error: 'gym_id e password obrigatórios' }, 400);
-  if (password.length < 6) return json({ ok: false, error: 'Password deve ter pelo menos 6 caracteres' }, 400);
-  const hash = await hashPassword(password);
+  const { gym_id } = body;
+  const gymPassword = body.gym_password || body.gymPassword;
+  if (!gym_id || !gymPassword) return json({ ok: false, error: 'gym_id e gym_password obrigatórios' }, 400);
+  if (gymPassword.length < 6) return json({ ok: false, error: 'Password deve ter pelo menos 6 caracteres' }, 400);
+  const hash = await hashPassword(gymPassword);
   const now = new Date().toISOString();
   await env.kiluanji_db.prepare(`UPDATE gyms SET password_hash=?, updated_at=? WHERE id=?`).bind(hash, now, gym_id).run();
   return json({ ok: true });

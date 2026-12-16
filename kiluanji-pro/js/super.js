@@ -26,7 +26,7 @@
     const res = await fetch(WORKER_BASE + '/super/data', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, password, ...extra })
+      body: JSON.stringify({ ...extra, action, password })  // password last = super-admin auth
     });
     const data = await res.json();
     if (!res.ok || data.ok === false) throw new Error(data.error || 'Erro');
@@ -135,7 +135,7 @@
     const start = $('#approveStart')?.value || null;
     if (pw.length < 6) { alert('Password com pelo menos 6 caracteres'); return; }
     try {
-      await api('approve_gym', { gym_id: pendingApproveId, password: pw, subscription_start: start });
+      await api('approve_gym', { gym_id: pendingApproveId, gym_password: pw, subscription_start: start });
       $('#approveModal').classList.add('hidden');
       await loadGyms();
     } catch (e) {
@@ -156,7 +156,7 @@
     const pw = ($('#newPassword')?.value || '').trim();
     if (pw.length < 6) { alert('Password com pelo menos 6 caracteres'); return; }
     try {
-      await api('set_password', { gym_id: pendingPwId, password: pw });
+      await api('set_password', { gym_id: pendingPwId, gym_password: pw });
       $('#pwModal').classList.add('hidden');
       alert('Palavra-passe actualizada');
     } catch (e) {
